@@ -2,7 +2,6 @@
 name = "lcm-bus"
 version = "0.1.2"
 edition = "2024"
-rust-version = "1.88"
 license = "MPL-2.0"
 description = "A pure Rust Lightweight Communications and Marshalling (LCM) bus"
 repository = "https://github.com/rust-pnt/lcm-bus"
