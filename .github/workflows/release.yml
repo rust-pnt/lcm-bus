@@ -2,8 +2,7 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -14,15 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-      - name: the tag and the manifest say the same version
-        run: |
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          cache: false
+      - uses: kunobi-ninja/kache-action@v1
+      - run: |
           manifest=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
           tag=${GITHUB_REF_NAME#v}
-          if [ "$manifest" != "$tag" ]; then
-            echo "tag $GITHUB_REF_NAME is not manifest version $manifest"
-            exit 1
-          fi
-      - uses: rust-lang/crates-io-auth-action@v1
-        id: auth
+          [ "$manifest" = "$tag" ] || { echo "tag $GITHUB_REF_NAME is not manifest version $manifest" >&2; exit 1; }
+      - id: auth
+        uses: rust-lang/crates-io-auth-action@v1
       - run: cargo publish --token ${{ steps.auth.outputs.token }}
